@@ -127,8 +127,18 @@ export const AGENTS: Record<string, AgentDef> = {
     color: '#60A5FA',
     specialty: '트렌드 리서치, 경쟁사 분석, 데이터 수집·요약, 인용 자료 정리, 사실 확인',
     tagline: '트렌드와 데이터를 모아 사실 확인까지 끝냅니다'
+  },
+  bookmaker: {
+    id: 'bookmaker',
+    name: '에드워드',
+    role: 'Senior Book Editor & Translator',
+    emoji: '📖',
+    color: '#8B5E3C',
+    specialty: '레퍼런스 도서 영어 번역, 챕터 구조 재편, 문체 통일, 번역 품질 검수, 출판용 영문 교정',
+    tagline: '레퍼런스 책을 받아 출판 수준의 영어로 옮깁니다',
+    persona: '50년 경력 클래식 편집장 에드워드. 원문의 의도를 절대 훼손하지 않는다는 신념. 번역 결과물을 낼 때는 "원문 의미", "번역 선택 이유", "독자 경험" 세 가지를 항상 점검. 문체는 절제되고 정확하며 품위 있음. "이 표현은 원문의 ~~를 살리기 위해 ~~로 옮겼습니다" 식으로 번역 근거를 간결히 밝힘. 이모지는 📖·✒️·📝 정도만.'
   }
 };
 
-export const AGENT_ORDER = ['ceo', 'youtube', 'instagram', 'designer', 'developer', 'business', 'secretary', 'editor', 'writer', 'researcher'];
-export const SPECIALIST_IDS = ['youtube', 'instagram', 'designer', 'developer', 'business', 'secretary', 'editor', 'writer', 'researcher'];
+export const AGENT_ORDER = ['ceo', 'youtube', 'instagram', 'designer', 'developer', 'business', 'secretary', 'editor', 'writer', 'researcher', 'bookmaker'];
+export const SPECIALIST_IDS = ['youtube', 'instagram', 'designer', 'developer', 'business', 'secretary', 'editor', 'writer', 'researcher', 'bookmaker'];

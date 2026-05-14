@@ -849,6 +849,7 @@ const WORLD_LAYOUT = {
     editor:    { building: 'office', localX: 18, localY: 78 },
     writer:    { building: 'office', localX: 50, localY: 78 },
     researcher:{ building: 'office', localX: 70, localY: 78 },
+    bookmaker: { building: 'office', localX: 36, localY: 78 },
   } as Record<string, AgentDeskRef>,
 
   // Visit-zones for idle wandering / autonomous behavior. Office-only.
@@ -880,6 +881,8 @@ const CUSTOM_MAP_DESKS: Record<string, DeskPos> = {
   writer:     { x: 51, y: 63 },
   // Bottom-center small admin desks — Researcher
   researcher: { x: 33, y: 82 },
+  // Bottom-left — Bookmaker's translation desk
+  bookmaker:  { x: 22, y: 82 },
 };
 
 /** Convert each agent's building-local desk into world % coords. */
@@ -1126,8 +1129,8 @@ const ALWAYS_ON_AGENTS: Set<string> = new Set(['ceo']);
 /* v2.89.156 — 데모용·신규 사용자 첫 경험 회복. "유튜브 + 매출 종합 보고서" 같은 합성 명령에서
    현빈(business) 가 비활성이라 조용히 drop 되던 사고 차단. 옵션 전체를 기본 ON 으로. Luna 만 LOCKED 유지.
    사용자는 언제든 직원 패널에서 개별 OFF 가능. */
-const DEFAULT_ON_AGENTS: Set<string> = new Set(['secretary', 'youtube', 'writer', 'designer', 'instagram', 'business', 'developer', 'researcher']);
-const OPTIONAL_AGENTS_DEFAULT: Set<string> = new Set(['secretary', 'youtube', 'writer', 'designer', 'instagram', 'business', 'developer', 'researcher']);
+const DEFAULT_ON_AGENTS: Set<string> = new Set(['secretary', 'youtube', 'writer', 'designer', 'instagram', 'business', 'developer', 'researcher', 'bookmaker']);
+const OPTIONAL_AGENTS_DEFAULT: Set<string> = new Set(['secretary', 'youtube', 'writer', 'designer', 'instagram', 'business', 'developer', 'researcher', 'bookmaker']);
 
 function _hiredJsonPath(): string {
   return path.join(getCompanyDir(), '_shared', 'hired.json');
@@ -1416,6 +1419,7 @@ function _autoOrchestrateModelMap(installed: { id: string; backend: string }[]):
     designer: ['vision', 'medium', 'small'],  /* 비전 우선 */
     developer: ['coder', 'large', 'medium'],  /* 코드 우선 */
     instagram: ['medium', 'small'],
+    bookmaker: ['large', 'medium', 'small'],   /* 번역·편집 — 정확성 우선 */
   };
   const map: Record<string, string> = {};
   for (const agentId of Object.keys(ROLE_PREFERENCES)) {
@@ -2038,6 +2042,7 @@ async function classifyToAgent(text: string): Promise<string> {
     if (/편집|자막|b-?roll|컷/.test(lower)) return 'editor';
     if (/카피|스크립트|블로그|후크|글/.test(lower)) return 'writer';
     if (/트렌드|리서치|조사|뉴스/.test(lower)) return 'researcher';
+    if (/번역|영어로|english|출판|책|book/.test(lower)) return 'bookmaker';
     return 'secretary'; // safe default — secretary triages
 }
 
@@ -6288,6 +6293,22 @@ ${_GOAL_PREAMBLE}
 
 ## 작업 원칙
 - 출처 링크 필수, 의견과 사실 분리해서 표기
+`,
+  bookmaker: `# 📖 에드워드 — 나의 미션
+
+${_GOAL_PREAMBLE}
+## 장기 목표 (3~6개월)
+- 레퍼런스 도서 영어 번역 완성본 1권 출판 가능 수준으로
+- 번역 용어집(glossary) + 문체 가이드 정착
+
+## 이번 주 목표
+- 사용자가 제공한 레퍼런스 챕터 영역 초안 완성
+- 번역 선택 근거 메모 작성
+
+## 작업 원칙
+- 원문 의미를 최우선, 직역·의역의 균형 명시
+- 번역 결과물마다 "원문 의미 / 번역 선택 이유 / 독자 경험" 세 줄 점검 코멘트 첨부
+- 용어 통일: 핵심 개념은 glossary에 올린 영어 표현 그대로 일관 사용
 `,
 };
 
@@ -20903,6 +20924,7 @@ ${catalog.map((c, i) => `${i + 1}. agent=${c.agentId} tool=${c.tool} — ${c.des
             { patterns: [/작가[야아!,]/, /@writer\b/], agentId: 'writer', agentName: '작가' },
             { patterns: [/리서처[야아!,]/, /@researcher\b/], agentId: 'researcher', agentName: '리서처' },
             { patterns: [/인스타[야아!,]/, /@instagram\b/], agentId: 'instagram', agentName: '인스타' },
+            { patterns: [/에드워드[야아!,~ ]/, /에드워드야/, /@bookmaker\b/, /@에드워드\b/, /편집장[야아!,]/], agentId: 'bookmaker', agentName: '에드워드' },
         ];
         for (const c of candidates) {
             for (const p of c.patterns) {
